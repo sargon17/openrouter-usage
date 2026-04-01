@@ -1,0 +1,20 @@
+{
+  "name": "openrouter-usage",
+  "version": "0.1.0",
+  "description": "Bun-first CLI for one-time OpenRouter usage snapshots",
+  "type": "module",
+  "bin": {
+    "openrouter-usage": "src/cli.ts"
+  },
+  "scripts": {
+    "lint": "bunx oxlint .",
+    "format": "bunx oxlint --fix ."
+  },
+  "dependencies": {
+    "commander": "^13.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "oxlint": "^0.17.0"
+  }
+}
