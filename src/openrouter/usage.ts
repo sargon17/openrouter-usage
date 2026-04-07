@@ -1,4 +1,4 @@
-import { HttpResponseError } from "../errors";
+import { HttpResponseError, ResponseParseError } from "../errors";
 import type { OpenRouterClient } from "./client";
 
 export interface UsageSnapshot {
@@ -59,17 +59,27 @@ function parseCredits(payload: unknown): CreditDetails {
   const computedRemaining =
     remaining ?? (typeof total === "number" && typeof used === "number" ? total - used : undefined);
 
-  return {
+  const credits = {
     remaining: computedRemaining,
     total,
     used,
   };
+
+  if (
+    credits.remaining === undefined &&
+    credits.total === undefined &&
+    credits.used === undefined
+  ) {
+    throw new ResponseParseError("OpenRouter returned an invalid credits payload.");
+  }
+
+  return credits;
 }
 
 function parseKeyInfo(payload: unknown): KeyDetails {
   const data = extractData(payload);
 
-  return {
+  const keyInfo = {
     label: readString(data.label),
     name: readString(data.name),
     limit: readNullableNumber(data.limit),
@@ -85,11 +95,32 @@ function parseKeyInfo(payload: unknown): KeyDetails {
     limitReset: normalizeLimitReset(readNullableString(data.limit_reset)),
     limitRemaining: readNullableNumber(data.limit_remaining),
   };
+
+  if (
+    keyInfo.label === undefined &&
+    keyInfo.name === undefined &&
+    keyInfo.limit === undefined &&
+    keyInfo.usage === undefined &&
+    keyInfo.usageDaily === undefined &&
+    keyInfo.usageWeekly === undefined &&
+    keyInfo.usageMonthly === undefined &&
+    keyInfo.byokUsage === undefined &&
+    keyInfo.byokUsageDaily === undefined &&
+    keyInfo.byokUsageWeekly === undefined &&
+    keyInfo.byokUsageMonthly === undefined &&
+    keyInfo.includeByokInLimit === undefined &&
+    keyInfo.limitReset === undefined &&
+    keyInfo.limitRemaining === undefined
+  ) {
+    throw new ResponseParseError("OpenRouter returned an invalid key payload.");
+  }
+
+  return keyInfo;
 }
 
 function extractData(payload: unknown): Record<string, unknown> {
   if (!isRecord(payload)) {
-    return {};
+    throw new ResponseParseError("OpenRouter returned an invalid response payload.");
   }
 
   const nested = payload.data;

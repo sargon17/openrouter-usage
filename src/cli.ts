@@ -16,6 +16,23 @@ interface UsageCommandOptions {
 }
 
 const DEFAULT_BASE_URL = "https://openrouter.ai/api/v1";
+const HELP_ARGS = new Set(["-h", "--help", "help"]);
+
+function withDefaultUsageCommand(argv: string[]): string[] {
+  const userArgs = argv.slice(2);
+
+  if (userArgs.length === 0) {
+    return [...argv.slice(0, 2), "usage"];
+  }
+
+  const firstArg = userArgs[0];
+
+  if (HELP_ARGS.has(firstArg) || !firstArg.startsWith("-")) {
+    return argv;
+  }
+
+  return [...argv.slice(0, 2), "usage", ...userArgs];
+}
 
 async function run(): Promise<void> {
   const env = readEnv();
@@ -54,7 +71,7 @@ async function run(): Promise<void> {
       printUsageSnapshot(maskKey(apiKey), snapshot);
     });
 
-  await program.parseAsync(process.argv);
+  await program.parseAsync(withDefaultUsageCommand(process.argv));
 }
 
 run().catch((error: unknown) => {

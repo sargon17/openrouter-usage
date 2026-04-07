@@ -34,13 +34,12 @@ export class OpenRouterClient {
       throw new NetworkRequestError(`Network error while requesting ${path}: ${message}`);
     }
 
-    const payload = await safeJson(response);
-
     if (!response.ok) {
+      const payload = await tryReadJson(response);
       throw new HttpResponseError(response.status, extractServerMessage(payload));
     }
 
-    return payload;
+    return readJson(response);
   }
 
   private buildHeaders(): HeadersInit {
@@ -65,11 +64,19 @@ function trimTrailingSlash(value: string): string {
   return value.endsWith("/") ? value.slice(0, -1) : value;
 }
 
-async function safeJson(response: Response): Promise<unknown> {
+async function readJson(response: Response): Promise<unknown> {
   try {
     return await response.json();
   } catch {
     throw new ResponseParseError("OpenRouter returned invalid JSON.");
+  }
+}
+
+async function tryReadJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    return undefined;
   }
 }
 
