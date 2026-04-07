@@ -21,7 +21,7 @@ export function cleanKey(raw?: string): string | undefined {
 
   const trimmed = raw.trim();
   if (trimmed.length === 0) {
-    return "";
+    return undefined;
   }
 
   const first = trimmed[0];
@@ -30,22 +30,29 @@ export function cleanKey(raw?: string): string | undefined {
     trimmed.length >= 2 &&
     ((first === '"' && last === '"') || (first === "'" && last === "'"));
 
-  return isMatchingQuotes ? trimmed.slice(1, -1).trim() : trimmed;
+  const cleaned = isMatchingQuotes ? trimmed.slice(1, -1).trim() : trimmed;
+  return cleaned.length > 0 ? cleaned : undefined;
 }
 
 export async function resolveApiKey(input: KeyInput): Promise<string> {
   const cleanedCliKey = cleanKey(input.cliKey);
-  const cleanedOpencodeKey = await readOpencodeApiKey();
-  const cleanedEnvKey = cleanKey(input.envKey);
-  const resolved = cleanedCliKey ?? cleanedOpencodeKey ?? cleanedEnvKey;
-
-  if (!resolved) {
-    throw new MissingKeyError(
-      `Missing OpenRouter API key. Pass --key <key>, configure opencode at ${OPENCODE_AUTH_PATH}, or set OPENROUTER_API_KEY.`,
-    );
+  if (cleanedCliKey) {
+    return cleanedCliKey;
   }
 
-  return resolved;
+  const cleanedOpencodeKey = await readOpencodeApiKey();
+  if (cleanedOpencodeKey) {
+    return cleanedOpencodeKey;
+  }
+
+  const cleanedEnvKey = cleanKey(input.envKey);
+  if (cleanedEnvKey) {
+    return cleanedEnvKey;
+  }
+
+  throw new MissingKeyError(
+    `Missing OpenRouter API key. Pass --key <key>, configure opencode at ${OPENCODE_AUTH_PATH}, or set OPENROUTER_API_KEY.`,
+  );
 }
 
 export function maskKey(key: string): string {

@@ -19,6 +19,12 @@ bun install
 bun run src/cli.ts usage
 ```
 
+Running without a subcommand defaults to `usage`:
+
+```bash
+bun run src/cli.ts
+```
+
 ## Use the CLI key from environment
 
 ```bash
@@ -48,6 +54,7 @@ bun run src/cli.ts usage --key "sk-..."
 ```
 
 The key input is normalized (trims whitespace and strips wrapping single/double quotes).
+If the normalized `--key` value is empty, the CLI ignores it and continues with the usual fallback order.
 
 ## Optional request configuration
 
@@ -71,6 +78,12 @@ The package bin is `openrouter-usage` and points to `src/cli.ts` (Bun shebang).
 If installed globally in a Bun-compatible environment, run:
 
 ```bash
+openrouter-usage
+```
+
+This is equivalent to:
+
+```bash
 openrouter-usage usage
 ```
 
@@ -84,4 +97,4 @@ bun run format
 ## Exit codes
 
 - `0` success
-- `1` any error (missing key, API error, network error, parse error)
+- `1` any error (missing key, API error, network error, invalid response payload)
