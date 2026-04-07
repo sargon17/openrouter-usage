@@ -34,7 +34,7 @@ async function run(): Promise<void> {
     .option("--referrer <url>", "Set HTTP-Referer request header")
     .option("--title <title>", "Set X-Title request header")
     .action(async (options: UsageCommandOptions) => {
-      const apiKey = resolveApiKey({
+      const apiKey = await resolveApiKey({
         cliKey: options.key,
         envKey: env.apiKey,
       });
