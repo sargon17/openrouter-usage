@@ -15,6 +15,18 @@ export interface CreditDetails {
 export interface KeyDetails {
   label?: string;
   name?: string;
+  limit?: number | null;
+  usage?: number;
+  usageDaily?: number;
+  usageWeekly?: number;
+  usageMonthly?: number;
+  byokUsage?: number;
+  byokUsageDaily?: number;
+  byokUsageWeekly?: number;
+  byokUsageMonthly?: number;
+  includeByokInLimit?: boolean;
+  limitReset?: string | null;
+  limitRemaining?: number | null;
 }
 
 export async function fetchUsageSnapshot(client: OpenRouterClient): Promise<UsageSnapshot> {
@@ -60,6 +72,18 @@ function parseKeyInfo(payload: unknown): KeyDetails {
   return {
     label: readString(data.label),
     name: readString(data.name),
+    limit: readNullableNumber(data.limit),
+    usage: readNumber(data.usage),
+    usageDaily: readNumber(data.usage_daily),
+    usageWeekly: readNumber(data.usage_weekly),
+    usageMonthly: readNumber(data.usage_monthly),
+    byokUsage: readNumber(data.byok_usage),
+    byokUsageDaily: readNumber(data.byok_usage_daily),
+    byokUsageWeekly: readNumber(data.byok_usage_weekly),
+    byokUsageMonthly: readNumber(data.byok_usage_monthly),
+    includeByokInLimit: readBoolean(data.include_byok_in_limit),
+    limitReset: normalizeLimitReset(readNullableString(data.limit_reset)),
+    limitRemaining: readNullableNumber(data.limit_remaining),
   };
 }
 
@@ -91,4 +115,70 @@ function readNumber(value: unknown): number | undefined {
 
 function readString(value: unknown): string | undefined {
   return typeof value === "string" && value.trim().length > 0 ? value : undefined;
+}
+
+function readNullableNumber(value: unknown): number | null | undefined {
+  if (value === null) {
+    return null;
+  }
+
+  return readNumber(value);
+}
+
+function readBoolean(value: unknown): boolean | undefined {
+  if (typeof value === "boolean") {
+    return value;
+  }
+
+  if (typeof value === "number") {
+    if (value === 1) {
+      return true;
+    }
+
+    if (value === 0) {
+      return false;
+    }
+  }
+
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === "true" || normalized === "1") {
+      return true;
+    }
+
+    if (normalized === "false" || normalized === "0") {
+      return false;
+    }
+  }
+
+  return undefined;
+}
+
+function readNullableString(value: unknown): string | null | undefined {
+  if (value === null) {
+    return null;
+  }
+
+  return readString(value);
+}
+
+function normalizeLimitReset(value: string | null | undefined): string | null | undefined {
+  if (value === null || value === undefined) {
+    return value;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "day") {
+    return "daily";
+  }
+
+  if (normalized === "week") {
+    return "weekly";
+  }
+
+  if (normalized === "month") {
+    return "monthly";
+  }
+
+  return normalized;
 }
