@@ -26,10 +26,25 @@ export OPENROUTER_API_KEY="sk-..."
 bun run src/cli.ts usage
 ```
 
+## Reuse the key from opencode
+
+If `~/.local/share/opencode/auth.json` exists and contains:
+
+```json
+{
+  "openrouter": {
+    "type": "api",
+    "key": "sk-..."
+  }
+}
+```
+
+the CLI will use that key automatically before falling back to `OPENROUTER_API_KEY`.
+
 ## Use a key for one invocation
 
 ```bash
-bun run src/cli.ts usage --key "'sk-...'"
+bun run src/cli.ts usage --key "sk-..."
 ```
 
 The key input is normalized (trims whitespace and strips wrapping single/double quotes).
